@@ -3,6 +3,7 @@ import os
 import random
 import time
 import requests
+from PIL import Image, ImageDraw, ImageFont
 
 # These come from your GitHub Secrets (the locker).
 # .split()[0] removes any extra junk text, like blank lines or "From https://..."
@@ -15,6 +16,8 @@ THIS_REPO = os.environ.get("GITHUB_REPOSITORY", "")
 # The AI model name. If you get a 404 error from Groq,
 # check console.groq.com/docs/models for a current model.
 MODEL = "openai/gpt-oss-120b"
+
+IMAGE_FILE = "pending_image.png"
 
 GH_HEADERS = {
     "Authorization": f"Bearer {GH_TOKEN}",
@@ -38,6 +41,15 @@ ANGLES = [
     "one important thing I learned while building it",
     "a behind-the-scenes look at how it works, in 3 simple steps",
     "what makes this project different, and what I want to improve next",
+]
+
+# Colour themes for the picture: (top colour, bottom colour)
+THEMES = [
+    ((15, 23, 42), (30, 64, 175)),
+    ((17, 24, 39), (109, 40, 217)),
+    ((6, 78, 59), (15, 23, 42)),
+    ((124, 45, 18), (30, 27, 75)),
+    ((12, 74, 110), (15, 23, 42)),
 ]
 
 
@@ -113,6 +125,25 @@ def get_commits(full_name):
     return [c["commit"]["message"].split("\n")[0] for c in r.json()]
 
 
+def ask_groq(prompt, temperature=0.8):
+    """Send a prompt to Groq and return the answer text."""
+    r = post_with_retry(
+        "https://api.groq.com/openai/v1/chat/completions",
+        headers={
+            "Authorization": f"Bearer {GROQ_KEY}",
+            "Content-Type": "application/json",
+        },
+        json={
+            "model": MODEL,
+            "messages": [{"role": "user", "content": prompt}],
+            "temperature": temperature,
+        },
+        timeout=60,
+    )
+    r.raise_for_status()
+    return r.json()["choices"][0]["message"]["content"].strip()
+
+
 def write_post(repo, readme, commits):
     """Ask the AI (Groq) to write the LinkedIn post."""
     angle = random.choice(ANGLES)
@@ -178,25 +209,153 @@ Rules:
 - Use ONLY facts given above. Never invent features, numbers, results, users or feedback.
 - Give only the post text, nothing else."""
 
-    r = post_with_retry(
-        "https://api.groq.com/openai/v1/chat/completions",
-        headers={
-            "Authorization": f"Bearer {GROQ_KEY}",
-            "Content-Type": "application/json",
-        },
-        json={
-            "model": MODEL,
-            "messages": [{"role": "user", "content": prompt}],
-            "temperature": 0.8,
-        },
-        timeout=60,
-    )
-    r.raise_for_status()
-    return r.json()["choices"][0]["message"]["content"].strip()
+    return ask_groq(prompt, temperature=0.8)
 
+
+# ---------------------------------------------------------------
+# The picture (made by the robot, with words written by Groq)
+# ---------------------------------------------------------------
+
+def clean(text, limit):
+    """Keep only simple letters (the picture font cannot draw emojis)."""
+    text = "".join(ch for ch in str(text or "") if ord(ch) < 0x2000)
+    return " ".join(text.split())[:limit]
+
+
+def pretty_name(name):
+    return name.replace("-", " ").replace("_", " ").strip()
+
+
+def make_image_text(repo, post):
+    """Ask Groq for the short words that go on the picture."""
+    prompt = f"""Create short text for a picture card about a software project.
+
+Project name: {repo['name']}
+Description: {repo.get('description')}
+Main language: {repo.get('language')}
+Topics: {repo.get('topics')}
+LinkedIn post about it:
+{post}
+
+Reply with ONLY a JSON object, no other text, in exactly this shape:
+{{"headline": "...", "tagline": "...", "points": ["...", "...", "..."]}}
+
+Rules:
+- headline: at most 5 words. The project name or a catchy title for it.
+- tagline: at most 14 words. What the project does.
+- points: exactly 3 items, each at most 6 words, each a real feature from the information above.
+- Plain English letters only. No emojis. Use ONLY facts given above."""
+    try:
+        text = ask_groq(prompt, temperature=0.4)
+        return json.loads(text[text.index("{"): text.rindex("}") + 1])
+    except Exception as e:
+        print("Could not get picture text from Groq, using simple text:", e)
+        return {}
+
+
+def load_font(size, bold=False):
+    name = "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf"
+    for folder in ("/usr/share/fonts/truetype/dejavu/", ""):
+        try:
+            return ImageFont.truetype(folder + name, size)
+        except OSError:
+            pass
+    return ImageFont.load_default(size=size)
+
+
+def wrap(draw, text, font, max_width):
+    """Break text into lines that fit the width."""
+    lines, line = [], ""
+    for word in text.split():
+        test = (line + " " + word).strip()
+        if draw.textlength(test, font=font) <= max_width:
+            line = test
+        else:
+            if line:
+                lines.append(line)
+            line = word
+    if line:
+        lines.append(line)
+    return lines
+
+
+def make_card(repo, info, path):
+    """Draw the project card and save it as a PNG file."""
+    W, H = 1200, 627  # the size LinkedIn likes
+    top, bottom = random.choice(THEMES)
+    img = Image.new("RGB", (W, H), top)
+    draw = ImageDraw.Draw(img)
+
+    # Smooth colour fade from top to bottom
+    for y in range(H):
+        t = y / H
+        color = tuple(int(top[i] + (bottom[i] - top[i]) * t) for i in range(3))
+        draw.line([(0, y), (W, y)], fill=color)
+    draw.rectangle([0, 0, 18, H], fill=(56, 189, 248))  # side stripe
+
+    x, max_w, y = 80, W - 160, 70
+
+    headline = clean(info.get("headline"), 40) or clean(pretty_name(repo["name"]), 40)
+    size = 84 if len(headline) <= 16 else 64
+    f_title = load_font(size, bold=True)
+    for line in wrap(draw, headline, f_title, max_w)[:2]:
+        draw.text((x, y), line, font=f_title, fill="white")
+        y += size + 10
+    y += 10
+
+    tagline = clean(info.get("tagline"), 120) or clean(repo.get("description"), 120)
+    f_tag = load_font(36)
+    for line in wrap(draw, tagline, f_tag, max_w)[:2]:
+        draw.text((x, y), line, font=f_tag, fill=(203, 213, 225))
+        y += 48
+    y += 25
+
+    points = [clean(p, 60) for p in (info.get("points") or [])]
+    points = [p for p in points if p][:3]
+    if not points:
+        points = [clean(t, 40) for t in (repo.get("topics") or [])][:3]
+    f_pt = load_font(34)
+    for p in points:
+        lines = wrap(draw, p, f_pt, max_w - 50)
+        if not lines:
+            continue
+        draw.ellipse([x, y + 12, x + 16, y + 28], fill=(56, 189, 248))
+        draw.text((x + 40, y), lines[0], font=f_pt, fill="white")
+        y += 56
+
+    # Footer bar
+    draw.rectangle([0, H - 90, W, H], fill=(8, 12, 24))
+    f_foot = load_font(28)
+    language = clean(repo.get("language"), 30)
+    left = f"Built with {language}" if language else "Open source on GitHub"
+    draw.text((x, H - 62), left, font=f_foot, fill=(148, 163, 184))
+    site = clean((repo.get("homepage") or "").replace("https://", "").replace("http://", "").rstrip("/"), 40)
+    if site:
+        w = draw.textlength(site, font=f_foot)
+        draw.text((W - 60 - w, H - 62), site, font=f_foot, fill=(56, 189, 248))
+
+    img.save(path, "PNG")
+
+
+def try_make_image(repo, post):
+    """Make the picture. If anything goes wrong, carry on without it."""
+    if os.path.exists(IMAGE_FILE):
+        os.remove(IMAGE_FILE)  # never reuse an old picture
+    try:
+        info = make_image_text(repo, post)
+        make_card(repo, info, IMAGE_FILE)
+        return True
+    except Exception as e:
+        print("Could not make the picture:", e)
+        return False
+
+
+# ---------------------------------------------------------------
+# Telegram
+# ---------------------------------------------------------------
 
 def send_telegram(text, buttons=False):
-    """Send a message to your Telegram (with Post/Skip buttons if asked)."""
+    """Send a message to your Telegram (with buttons if asked)."""
     payload = {"chat_id": TG_CHAT, "text": text}
     if buttons:
         payload["reply_markup"] = BUTTONS
@@ -205,6 +364,18 @@ def send_telegram(text, buttons=False):
         json=payload,
         timeout=30,
     )
+    r.raise_for_status()
+
+
+def send_photo(path):
+    """Send the picture to your Telegram."""
+    with open(path, "rb") as f:
+        r = post_with_retry(
+            f"https://api.telegram.org/bot{TG_TOKEN}/sendPhoto",
+            data={"chat_id": TG_CHAT},
+            files={"photo": f},
+            timeout=60,
+        )
     r.raise_for_status()
 
 
@@ -247,14 +418,23 @@ def main():
     print(post)
     print("-----------------")
 
+    # Make the picture for the post
+    has_image = try_make_image(repo, post)
+
     # Save the draft, and mark it as "waiting for your answer"
     with open("pending_post.txt", "w", encoding="utf-8") as f:
         f.write(post)
     save_state("pending")
 
+    if has_image:
+        try:
+            send_photo(IMAGE_FILE)
+        except Exception as e:
+            print("Could not send the picture to Telegram:", e)
+
     send_telegram(
         f"Draft for: {repo['name']}\n\n{post}\n\n"
-        "Tap a button below, or send me your edited version of the post as a message.",
+        "Tap a button below. To edit, tap Edit or just send me your new version of the post as a message.",
         buttons=True,
     )
 
