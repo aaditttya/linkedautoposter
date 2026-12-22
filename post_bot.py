@@ -1,21 +1,37 @@
 import json
 import os
+import time
 import requests
 
-# These come from your GitHub Secrets (the locker)
-GH_TOKEN = os.environ["GH_PAT"]
-GROQ_KEY = os.environ["GROQ_API_KEY"]
-TG_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
-TG_CHAT = os.environ["TELEGRAM_CHAT_ID"]
+# These come from your GitHub Secrets (the locker).
+# .split()[0] removes any extra junk text, like blank lines or "From https://..."
+GH_TOKEN = os.environ["GH_PAT"].split()[0]
+GROQ_KEY = os.environ["GROQ_API_KEY"].split()[0]
+TG_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"].split()[0]
+TG_CHAT = os.environ["TELEGRAM_CHAT_ID"].split()[0]
 THIS_REPO = os.environ.get("GITHUB_REPOSITORY", "")
 
-# The AI model name. If you get an error about the model, see the note below.
+# The AI model name. If you get a 404 error from Groq,
+# check console.groq.com/docs/models for a current model.
 MODEL = "openai/gpt-oss-120b"
 
 GH_HEADERS = {
     "Authorization": f"Bearer {GH_TOKEN}",
     "Accept": "application/vnd.github+json",
 }
+
+
+def post_with_retry(url, tries=5, **kwargs):
+    """Send a web request. If the network fails, wait and try again."""
+    last_error = None
+    for attempt in range(1, tries + 1):
+        try:
+            return requests.post(url, **kwargs)
+        except requests.exceptions.ConnectionError as e:
+            last_error = e
+            print(f"Connection failed (try {attempt} of {tries}). Waiting...")
+            time.sleep(attempt * 10)  # wait 10s, 20s, 30s...
+    raise last_error
 
 
 def load_posted():
@@ -94,7 +110,7 @@ Rules:
 - Use ONLY facts given above. Do not invent features or numbers.
 - Give only the post text, nothing else."""
 
-    r = requests.post(
+    r = post_with_retry(
         "https://api.groq.com/openai/v1/chat/completions",
         headers={
             "Authorization": f"Bearer {GROQ_KEY}",
@@ -112,7 +128,8 @@ Rules:
 
 
 def send_telegram(text):
-    r = requests.post(
+    """Send the draft to your Telegram."""
+    r = post_with_retry(
         f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage",
         json={"chat_id": TG_CHAT, "text": text},
         timeout=30,
@@ -130,6 +147,11 @@ def main():
     readme = get_readme(repo["full_name"])
     commits = get_commits(repo["full_name"])
     post = write_post(repo, readme, commits)
+
+    # Also print the draft in the run log, so it is never lost
+    print("----- DRAFT -----")
+    print(post)
+    print("-----------------")
 
     send_telegram(f"Draft for: {repo['name']}\n\n{post}")
 
