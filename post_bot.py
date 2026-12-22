@@ -10,7 +10,7 @@ TG_CHAT = os.environ["TELEGRAM_CHAT_ID"]
 THIS_REPO = os.environ.get("GITHUB_REPOSITORY", "")
 
 # The AI model name. If you get an error about the model, see the note below.
-MODEL = "llama-3.3-70b-versatile"
+MODEL = "openai/gpt-oss-120b"
 
 GH_HEADERS = {
     "Authorization": f"Bearer {GH_TOKEN}",
