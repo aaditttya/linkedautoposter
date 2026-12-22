@@ -11,13 +11,19 @@ API = f"https://api.telegram.org/bot{TG_TOKEN}"
 
 APPROVE_WORDS = {"yes", "y", "approve", "post", "ok"}
 DENY_WORDS = {"no", "n", "skip", "deny", "cancel"}
+EDIT_WORDS = {"edit", "write"}
 
 BUTTONS = {
-    "inline_keyboard": [[
-        {"text": "✅ Post it", "callback_data": "approve"},
-        {"text": "❌ Skip", "callback_data": "deny"},
-    ]]
+    "inline_keyboard": [
+        [{"text": "✅ Post it", "callback_data": "approve"}],
+        [
+            {"text": "✏️ Edit", "callback_data": "edit"},
+            {"text": "❌ Skip", "callback_data": "deny"},
+        ],
+    ]
 }
+
+CALLBACK_ACTIONS = {"approve": "approve", "deny": "deny", "edit": "edit_request"}
 
 
 def tg(method, **payload):
@@ -60,7 +66,7 @@ def write_pending(text):
 
 
 def read_action(upd):
-    """Turn one Telegram update into: approve, deny, edit, or nothing."""
+    """Turn one Telegram update into: approve, deny, edit_request, edit, or nothing."""
     cq = upd.get("callback_query")
     if cq:  # a button tap
         chat_id = str(cq.get("message", {}).get("chat", {}).get("id", ""))
@@ -70,7 +76,7 @@ def read_action(upd):
             tg("answerCallbackQuery", callback_query_id=cq["id"])
         except Exception:
             pass  # old taps can expire, that is fine
-        return {"approve": "approve", "deny": "deny"}.get(cq.get("data")), None
+        return CALLBACK_ACTIONS.get(cq.get("data")), None
 
     msg = upd.get("message")
     if msg:  # a typed message
@@ -84,7 +90,9 @@ def read_action(upd):
             return "approve", None
         if low in DENY_WORDS:
             return "deny", None
-        return "edit", text
+        if low in EDIT_WORDS:
+            return "edit_request", None
+        return "edit", text  # any other text becomes your new version of the post
     return None, None
 
 
@@ -105,6 +113,15 @@ def main():
             save_state(state)
             send("Skipped. Nothing was posted. See you next time!")
 
+        elif action == "edit_request":
+            save_state(state)
+            send(
+                "✏️ Send me the new version of your post as a message, "
+                "and I will use it instead of the draft.\n\n"
+                "Tip: you can copy the draft above, change it, and send it back. "
+                "You can also write a completely new post yourself."
+            )
+
         elif action == "edit":
             if len(new_text) > 3000:
                 save_state(state)
@@ -112,7 +129,7 @@ def main():
                 continue
             write_pending(new_text)
             save_state(state)
-            send(f"Updated draft:\n\n{new_text}\n\nTap a button, or send another edit.", buttons=True)
+            send(f"Updated draft:\n\n{new_text}\n\nTap a button below.", buttons=True)
 
         elif action == "approve":
             if not read_pending():
