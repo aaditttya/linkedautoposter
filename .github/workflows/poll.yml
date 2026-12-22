@@ -1,0 +1,41 @@
+name: Check Telegram replies
+
+on:
+  schedule:
+    - cron: "*/10 3-6 * * *"   # every 10 min, from 8:30 to 12:20 Indian time
+  workflow_dispatch:            # lets you press a Run button yourself
+
+permissions:
+  contents: write
+
+concurrency:
+  group: autoposter
+  cancel-in-progress: false
+
+jobs:
+  poll:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install requests
+
+      - name: Check for your reply
+        run: python poll_replies.py
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+
+      - name: Save the memory
+        if: always()
+        run: |
+          git config user.name "autoposter-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A
+          git diff --staged --quiet || git commit -m "update state"
+          git push
