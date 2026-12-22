@@ -1,0 +1,7 @@
+🚀 Turning loan decisions into instant insights!  
+
+I built **Loan‑Approval‑Prediction**, a web app that uses Logistic Regression, Decision Tree, and Random Forest to forecast whether a loan will be approved. What’s cool? The whole ML pipeline—from data cleaning to a live analytics dashboard—is wrapped in a sleek Flask interface, all powered by Python, Scikit‑learn and a responsive CSS‑styled front‑end.  
+
+Explore the live demo here: https://loan-approval-prediction-k855.onrender.com  
+
+#MachineLearning #Flask #AI
