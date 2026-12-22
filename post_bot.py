@@ -22,10 +22,13 @@ GH_HEADERS = {
 }
 
 BUTTONS = {
-    "inline_keyboard": [[
-        {"text": "✅ Post it", "callback_data": "approve"},
-        {"text": "❌ Skip", "callback_data": "deny"},
-    ]]
+    "inline_keyboard": [
+        [{"text": "✅ Post it", "callback_data": "approve"}],
+        [
+            {"text": "✏️ Edit", "callback_data": "edit"},
+            {"text": "❌ Skip", "callback_data": "deny"},
+        ],
+    ]
 }
 
 # A different writing style each day, so posts never feel the same
