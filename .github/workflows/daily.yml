@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: autoposter
+  cancel-in-progress: false
+
 jobs:
   draft:
     runs-on: ubuntu-latest
@@ -29,9 +33,10 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
 
       - name: Save the memory
+        if: always()
         run: |
           git config user.name "autoposter-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add posted.json pending_post.txt
-          git diff --staged --quiet || git commit -m "update draft and posted list"
+          git add -A
+          git diff --staged --quiet || git commit -m "update draft and state"
           git push
