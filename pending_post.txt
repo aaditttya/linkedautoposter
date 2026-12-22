@@ -1,7 +1,5 @@
-🚀 Turning loan decisions into instant insights!  
+Excited to share my latest project: **Iris Flower Classification**! 🌸 I built a Flask web app that predicts the species of an Iris flower from Sepal Length, Sepal Width, Petal Length, and Petal Width using a K‑Nearest Neighbors model. What’s cool? Every prediction is saved in a SQLite database, so users can review their history, see simple analytics, and export the data as a CSV file.  
 
-I built **Loan‑Approval‑Prediction**, a web app that uses Logistic Regression, Decision Tree, and Random Forest to forecast whether a loan will be approved. What’s cool? The whole ML pipeline—from data cleaning to a live analytics dashboard—is wrapped in a sleek Flask interface, all powered by Python, Scikit‑learn and a responsive CSS‑styled front‑end.  
+Check out the live demo here: https://iris-flower-classification-nym9.onrender.com  
 
-Explore the live demo here: https://loan-approval-prediction-k855.onrender.com  
-
-#MachineLearning #Flask #AI
+#MachineLearning #Flask #DataScience
