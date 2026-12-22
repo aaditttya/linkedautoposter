@@ -1,5 +1,6 @@
 import json
 import os
+import random
 import time
 import requests
 
@@ -27,6 +28,24 @@ BUTTONS = {
     ]]
 }
 
+# A different writing style each day, so posts never feel the same
+ANGLES = [
+    "a short personal story about why I started building this project",
+    "a problem I faced and how this project solves it",
+    "one important thing I learned while building it",
+    "a behind-the-scenes look at how it works, in 3 simple steps",
+    "what makes this project different, and what I want to improve next",
+]
+
+
+def load_json(path, default):
+    """Read a JSON file. If it is missing or broken, use the default."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return default
+
 
 def post_with_retry(url, tries=5, **kwargs):
     """Send a web request. If the network fails, wait and try again."""
@@ -43,11 +62,7 @@ def post_with_retry(url, tries=5, **kwargs):
 
 def load_posted():
     """Read the list of projects we already wrote about."""
-    try:
-        with open("posted.json") as f:
-            return json.load(f)
-    except FileNotFoundError:
-        return []
+    return load_json("posted.json", [])
 
 
 def pick_repo(posted):
@@ -97,24 +112,67 @@ def get_commits(full_name):
 
 def write_post(repo, readme, commits):
     """Ask the AI (Groq) to write the LinkedIn post."""
-    prompt = f"""Write a LinkedIn post about my project.
+    angle = random.choice(ANGLES)
+
+    # A quote from YOUR list (quotes.json), copied word for word
+    quotes = load_json("quotes.json", [])
+    if quotes:
+        q = random.choice(quotes)
+        quote_part = (
+            f'Quote to include: "{q["text"]}" - {q["author"]}\n'
+            "Put this quote in quotation marks with the author's name. "
+            "Copy it EXACTLY, do not change a single word, and connect it "
+            "to the project in one sentence."
+        )
+    else:
+        quote_part = "Do not include any quote."
+
+    # REAL feedback that you saved in feedback.json
+    feedback = load_json("feedback.json", {})
+    real_feedback = feedback.get(repo["name"], [])
+    if real_feedback:
+        feedback_part = (
+            "Real feedback from people (include one of these EXACTLY as written, "
+            "in quotation marks, with the name or role given):\n- "
+            + "\n- ".join(real_feedback)
+        )
+    else:
+        feedback_part = (
+            "There is NO feedback available. Do NOT invent any feedback, reviews "
+            "or testimonials. Instead, end the post by asking readers one short "
+            "question and inviting them to share their feedback or ideas."
+        )
+
+    prompt = f"""Write an engaging LinkedIn post about my project.
 
 Project name: {repo['name']}
 Short description: {repo.get('description')}
 Website link: {repo.get('homepage')}
 Main language: {repo.get('language')}
+Topics: {repo.get('topics')}
+GitHub stars: {repo.get('stargazers_count')}, forks: {repo.get('forks_count')}
 Recent changes: {commits}
 README (may be cut short):
 {readme}
 
+Writing angle for today: {angle}
+
+{quote_part}
+
+{feedback_part}
+
 Rules:
-- Write in first person (I built...), in simple friendly English.
-- Under 150 words.
-- Start with one catchy first line.
-- Say what the project does and one interesting thing about it.
+- Write in first person, in simple, friendly, confident English.
+- Between 120 and 200 words.
+- First line: a short, curious hook that makes people want to read more. Start it with one emoji.
+- Use short paragraphs with blank lines between them.
+- Use 3 to 5 emojis in total, placed naturally. Do not overuse them.
+- Say what the project does and one specific, interesting detail.
+- Mention stars or forks only if the number is 5 or more.
 - If there is a website link, put it near the end.
-- Use at most 3 hashtags.
-- Use ONLY facts given above. Do not invent features or numbers.
+- Finish with 2 or 3 relevant hashtags.
+- Plain text only. No markdown, no asterisks, no bold, no headings.
+- Use ONLY facts given above. Never invent features, numbers, results, users or feedback.
 - Give only the post text, nothing else."""
 
     r = post_with_retry(
@@ -126,7 +184,7 @@ Rules:
         json={
             "model": MODEL,
             "messages": [{"role": "user", "content": prompt}],
-            "temperature": 0.7,
+            "temperature": 0.8,
         },
         timeout=60,
     )
@@ -161,11 +219,7 @@ def latest_offset():
 
 def save_state(status):
     """Remember that a draft is waiting for your answer."""
-    try:
-        with open("state.json") as f:
-            state = json.load(f)
-    except (FileNotFoundError, json.JSONDecodeError):
-        state = {"offset": 0}
+    state = load_json("state.json", {"offset": 0})
     state["status"] = status
     new_offset = latest_offset()
     if new_offset is not None:
