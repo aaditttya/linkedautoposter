@@ -1,0 +1,37 @@
+name: Daily LinkedIn draft
+
+on:
+  schedule:
+    - cron: "30 3 * * *"   # runs every day at 9:00 AM Indian time
+  workflow_dispatch:        # lets you press a Run button yourself
+
+permissions:
+  contents: write
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install requests
+
+      - name: Write the draft
+        run: python post_bot.py
+        env:
+          GH_PAT: ${{ secrets.GH_PAT }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+
+      - name: Save the memory
+        run: |
+          git config user.name "autoposter-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add posted.json
+          git diff --staged --quiet || git commit -m "update posted list"
+          git push
