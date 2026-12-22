@@ -144,11 +144,10 @@ def main():
             if result.returncode == 0:
                 state["status"] = "idle"
                 save_state(state)  # save first, so it can never post twice
-                send("✅ Posted to LinkedIn!")
-            else:
-                save_state(state)
-                tail = (result.stdout + result.stderr)[-500:]
-                send(f"❌ LinkedIn did not accept the post.\n\n{tail}\n\nTap to try again.", buttons=True)
+                if "without the image" in result.stdout:
+                    send("✅ Posted to LinkedIn, but without the image (the image upload failed).")
+                else:
+                    send("✅ Posted to LinkedIn!")
 
         else:
             save_state(state)
