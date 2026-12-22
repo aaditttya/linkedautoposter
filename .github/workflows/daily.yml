@@ -2,7 +2,7 @@ name: Daily LinkedIn draft
 
 on:
   schedule:
-    - cron: "30 3 * * *"   # runs every day at 9:00 AM Indian time
+    - cron: "30 3 * * *"   # every day at 9:00 AM Indian time
   workflow_dispatch:        # lets you press a Run button yourself
 
 permissions:
@@ -32,6 +32,6 @@ jobs:
         run: |
           git config user.name "autoposter-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add posted.json
-          git diff --staged --quiet || git commit -m "update posted list"
+          git add posted.json pending_post.txt
+          git diff --staged --quiet || git commit -m "update draft and posted list"
           git push
