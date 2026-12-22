@@ -20,6 +20,13 @@ GH_HEADERS = {
     "Accept": "application/vnd.github+json",
 }
 
+BUTTONS = {
+    "inline_keyboard": [[
+        {"text": "✅ Post it", "callback_data": "approve"},
+        {"text": "❌ Skip", "callback_data": "deny"},
+    ]]
+}
+
 
 def post_with_retry(url, tries=5, **kwargs):
     """Send a web request. If the network fails, wait and try again."""
@@ -30,7 +37,7 @@ def post_with_retry(url, tries=5, **kwargs):
         except requests.exceptions.ConnectionError as e:
             last_error = e
             print(f"Connection failed (try {attempt} of {tries}). Waiting...")
-            time.sleep(attempt * 10)  # wait 10s, 20s, 30s...
+            time.sleep(attempt * 10)
     raise last_error
 
 
@@ -127,14 +134,44 @@ Rules:
     return r.json()["choices"][0]["message"]["content"].strip()
 
 
-def send_telegram(text):
-    """Send the draft to your Telegram."""
+def send_telegram(text, buttons=False):
+    """Send a message to your Telegram (with Post/Skip buttons if asked)."""
+    payload = {"chat_id": TG_CHAT, "text": text}
+    if buttons:
+        payload["reply_markup"] = BUTTONS
     r = post_with_retry(
         f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage",
-        json={"chat_id": TG_CHAT, "text": text},
+        json=payload,
         timeout=30,
     )
     r.raise_for_status()
+
+
+def latest_offset():
+    """Find the newest Telegram update, so old messages are ignored."""
+    r = requests.get(
+        f"https://api.telegram.org/bot{TG_TOKEN}/getUpdates",
+        params={"offset": -1, "timeout": 0},
+        timeout=30,
+    )
+    r.raise_for_status()
+    result = r.json().get("result", [])
+    return result[-1]["update_id"] + 1 if result else None
+
+
+def save_state(status):
+    """Remember that a draft is waiting for your answer."""
+    try:
+        with open("state.json") as f:
+            state = json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        state = {"offset": 0}
+    state["status"] = status
+    new_offset = latest_offset()
+    if new_offset is not None:
+        state["offset"] = new_offset
+    with open("state.json", "w") as f:
+        json.dump(state, f, indent=2)
 
 
 def main():
@@ -153,11 +190,16 @@ def main():
     print(post)
     print("-----------------")
 
-    # Save the draft so the LinkedIn step can post it later
+    # Save the draft, and mark it as "waiting for your answer"
     with open("pending_post.txt", "w", encoding="utf-8") as f:
         f.write(post)
+    save_state("pending")
 
-    send_telegram(f"Draft for: {repo['name']}\n\n{post}")
+    send_telegram(
+        f"Draft for: {repo['name']}\n\n{post}\n\n"
+        "Tap a button below, or send me your edited version of the post as a message.",
+        buttons=True,
+    )
 
     posted.append(repo["full_name"])
     with open("posted.json", "w") as f:
