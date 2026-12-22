@@ -153,6 +153,10 @@ def main():
     print(post)
     print("-----------------")
 
+    # Save the draft so the LinkedIn step can post it later
+    with open("pending_post.txt", "w", encoding="utf-8") as f:
+        f.write(post)
+
     send_telegram(f"Draft for: {repo['name']}\n\n{post}")
 
     posted.append(repo["full_name"])
