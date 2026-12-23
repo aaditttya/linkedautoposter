@@ -1,11 +1,13 @@
-🚀 Ever tried building an AI assistant that actually remembers your past chats?
+🚀 Curious how AI can decide loan approvals in seconds?
 
-I created IntelliBot-AI, an enterprise‑grade AI assistant built with FastAPI, React, and Ollama’s local LLM. It combines Retrieval‑Augmented Generation with a ChromaDB vector store, so the bot can pull relevant document snippets before answering. JWT authentication keeps sessions secure, and every conversation is saved in SQLite for seamless continuity.
+I built Loan-Approval-Prediction, a Flask web app that predicts whether a loan will be approved using Logistic Regression, Decision Tree, and Random Forest. The backend is modular, and the dashboard shows real‑time confidence scores and approval rates with interactive charts 🤖
 
-"Programs must be written for people to read, and only incidentally for machines to execute." - Harold Abelson and Gerald Jay Sussman. I kept that principle at the core of IntelliBot‑AI’s design, making the codebase clean and the chat experience intuitive.
+One interesting detail: the app stores every prediction in SQLite, so admins can search history, export CSV, and see trends on a visual dashboard 📊
 
-🤖 The markdown‑rich responses let users see headings, tables, and code blocks right in the chat, while 📚 the persistent memory means no more repeating context.
+"The best way to predict the future is to invent it." - Alan Kay, and that mindset drove me to turn a textbook model into a usable product.
 
-What feature would you love to see in a next‑gen AI chat platform? Please share your thoughts or ideas.
+You can try the live demo here: https://loan-approval-prediction-k855.onrender.com
 
-#AI #FastAPI #RAG
+What feature would you add to make loan prediction tools even more valuable? I’d love to hear your ideas.
+
+#MachineLearning #FinTech #Python
