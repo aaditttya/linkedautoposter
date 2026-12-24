@@ -1,13 +1,11 @@
-🚀 Curious how AI can decide loan approvals in seconds?
+🌱 Ever wondered how a simple web app can turn flower measurements into instant species predictions?
 
-I built Loan-Approval-Prediction, a Flask web app that predicts whether a loan will be approved using Logistic Regression, Decision Tree, and Random Forest. The backend is modular, and the dashboard shows real‑time confidence scores and approval rates with interactive charts 🤖
+I built Iris-Flower-Classification 🌸 to let anyone input Sepal and Petal dimensions and get an immediate prediction of the Iris species.
 
-One interesting detail: the app stores every prediction in SQLite, so admins can search history, export CSV, and see trends on a visual dashboard 📊
+"The best way to predict the future is to invent it." - Alan Kay, so I turned a classic dataset into a live Flask app 🤖 that not only predicts but also logs every request in SQLite, letting users review history and export it as CSV.
 
-"The best way to predict the future is to invent it." - Alan Kay, and that mindset drove me to turn a textbook model into a usable product.
+Seeing the model work in real time reminded me why I fell in love with data science – turning raw numbers into clear, actionable insight.
 
-You can try the live demo here: https://loan-approval-prediction-k855.onrender.com
+You can try it yourself 📊 at https://iris-flower-classification-nym9.onrender.com and let me know what you think.
 
-What feature would you add to make loan prediction tools even more valuable? I’d love to hear your ideas.
-
-#MachineLearning #FinTech #Python
+What feature would you add to make this tool even more useful? #MachineLearning #Flask #DataScience
