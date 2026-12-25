@@ -1,11 +1,11 @@
-🌱 Ever wondered how a simple web app can turn flower measurements into instant species predictions?
+🚀 Curious how a simple classroom observation sparked a data project?  
 
-I built Iris-Flower-Classification 🌸 to let anyone input Sepal and Petal dimensions and get an immediate prediction of the Iris species.
+During my first year as a teaching assistant, I kept wondering why some students struggled despite putting in effort. I started jotting down grades, attendance, and engagement metrics, hoping to see a pattern.  
 
-"The best way to predict the future is to invent it." - Alan Kay, so I turned a classic dataset into a live Flask app 🤖 that not only predicts but also logs every request in SQLite, letting users review history and export it as CSV.
+That curiosity led to student-performance-predictor, a Python‑based Streamlit app that predicts a student’s future score from a few key inputs. The model was trained on sample data and runs instantly in the browser, letting educators explore “what‑if” scenarios without writing code. 📊  
 
-Seeing the model work in real time reminded me why I fell in love with data science – turning raw numbers into clear, actionable insight.
+"Premature optimization is the root of all evil." - Donald Knuth reminds me to keep the prototype simple and focused on insight, not speed. 🤖  
 
-You can try it yourself 📊 at https://iris-flower-classification-nym9.onrender.com and let me know what you think.
+I’m still in the learning phase, adding a requirements.txt and polishing the UI. I’d love to hear how you might use such a tool in your own teaching or research. Any ideas? 🙌  
 
-What feature would you add to make this tool even more useful? #MachineLearning #Flask #DataScience
+#MachineLearning #Education #Python
