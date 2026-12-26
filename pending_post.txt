@@ -1,11 +1,15 @@
-🚀 Curious how a simple classroom observation sparked a data project?  
+🚀 Ever wondered how a locally‑run AI assistant can remember your chats and pull in real documents on the fly?
 
-During my first year as a teaching assistant, I kept wondering why some students struggled despite putting in effort. I started jotting down grades, attendance, and engagement metrics, hoping to see a pattern.  
+I built IntelliBot‑AI, an enterprise‑grade AI assistant that combines FastAPI, React, and Ollama’s Llama 3.2 model with Retrieval‑Augmented Generation. Here’s the behind‑the‑scenes in three simple steps:
 
-That curiosity led to student-performance-predictor, a Python‑based Streamlit app that predicts a student’s future score from a few key inputs. The model was trained on sample data and runs instantly in the browser, letting educators explore “what‑if” scenarios without writing code. 📊  
+1️⃣ Your request hits the FastAPI backend, where JWT authentication verifies you instantly.  
 
-"Premature optimization is the root of all evil." - Donald Knuth reminds me to keep the prototype simple and focused on insight, not speed. 🤖  
+2️⃣ The RAG service queries ChromaDB, fetching the most relevant document chunks and feeding them to the local LLM.  
 
-I’m still in the learning phase, adding a requirements.txt and polishing the UI. I’d love to hear how you might use such a tool in your own teaching or research. Any ideas? 🙌  
+3️⃣ The model crafts a markdown‑rich response, which the React UI renders with full formatting and stores in SQLite for later recall.
 
-#MachineLearning #Education #Python
+“Programs must be written for people to read, and only incidentally for machines to execute.” - Harold Abelson and Gerald Jay Sussman. That principle guided every line of code in this project.
+
+What feature would you add to make IntelliBot‑AI even more useful? I’d love to hear your ideas and feedback.
+
+#AI #FastAPI #React
