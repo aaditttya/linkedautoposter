@@ -1,15 +1,13 @@
-🚀 Ever wondered how a locally‑run AI assistant can remember your chats and pull in real documents on the fly?
+🚀 Ever wondered how AI decides who gets a loan?
 
-I built IntelliBot‑AI, an enterprise‑grade AI assistant that combines FastAPI, React, and Ollama’s Llama 3.2 model with Retrieval‑Augmented Generation. Here’s the behind‑the‑scenes in three simple steps:
+I built LoanWise AI, a Flask‑powered web app that predicts loan approval status in real time. 🔍 Users enter basic applicant details and the system returns a prediction, confidence score, and risk level.
 
-1️⃣ Your request hits the FastAPI backend, where JWT authentication verifies you instantly.  
+What excites me most is that the engine runs three models—Logistic Regression, Decision Tree, and Random Forest—so I can compare their outputs and pick the most reliable result for each request.
 
-2️⃣ The RAG service queries ChromaDB, fetching the most relevant document chunks and feeding them to the local LLM.  
+The front‑end is crafted with clean HTML, CSS, and Chart.js, 📊 giving admins an interactive dashboard that visualizes total predictions, approval rates, and recent trends.
 
-3️⃣ The model crafts a markdown‑rich response, which the React UI renders with full formatting and stores in SQLite for later recall.
+"Make it work, make it right, make it fast." - Kent Beck reminds me why I focused on a smooth, reliable experience from data cleaning to deployment on Render.
 
-“Programs must be written for people to read, and only incidentally for machines to execute.” - Harold Abelson and Gerald Jay Sussman. That principle guided every line of code in this project.
+Check out the live demo: https://loan-approval-prediction-k855.onrender.com
 
-What feature would you add to make IntelliBot‑AI even more useful? I’d love to hear your ideas and feedback.
-
-#AI #FastAPI #React
+What feature would you add to make loan prediction even smarter? #MachineLearning #FinTech #Python
