@@ -1,13 +1,15 @@
-🚀 Ever wondered how AI decides who gets a loan?
+🌱 Ever wondered how a web app can instantly name a flower?  
 
-I built LoanWise AI, a Flask‑powered web app that predicts loan approval status in real time. 🔍 Users enter basic applicant details and the system returns a prediction, confidence score, and risk level.
+I often needed a quick way to classify iris flowers without leaving my browser.  
 
-What excites me most is that the engine runs three models—Logistic Regression, Decision Tree, and Random Forest—so I can compare their outputs and pick the most reliable result for each request.
+I built Iris-Flower-Classification, a Flask‑based web app that predicts the species from four measurements using a K‑Nearest Neighbors model.  
 
-The front‑end is crafted with clean HTML, CSS, and Chart.js, 📊 giving admins an interactive dashboard that visualizes total predictions, approval rates, and recent trends.
+Every prediction is saved in a SQLite database so I can review history, see distribution charts, and export the data as CSV.  
 
-"Make it work, make it right, make it fast." - Kent Beck reminds me why I focused on a smooth, reliable experience from data cleaning to deployment on Render.
+"Talk is cheap. Show me the code." - Linus Torvalds This mindset drove me to publish a live demo where you can test the model yourself.  
 
-Check out the live demo: https://loan-approval-prediction-k855.onrender.com
+🌸📊🚀 Try it here: https://iris-flower-classification-nym9.onrender.com  
 
-What feature would you add to make loan prediction even smarter? #MachineLearning #FinTech #Python
+What feature would you add to make the app even more useful? Share your ideas below.  
+
+#MachineLearning #Flask #DataScience
