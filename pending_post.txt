@@ -1,15 +1,11 @@
-🌱 Ever wondered how a web app can instantly name a flower?  
+🔍 Ever wondered how to spot a student's future grades before the exams?
 
-I often needed a quick way to classify iris flowers without leaving my browser.  
+I recently ran into a common problem: teachers and counselors often have only past grades and gut feeling to advise students, which can be slow and inconsistent. To tackle this, I built student‑performance‑predictor, a Python‑based Streamlit app 🤖 that loads a pre‑trained model and instantly predicts likely outcomes for new data.
 
-I built Iris-Flower-Classification, a Flask‑based web app that predicts the species from four measurements using a K‑Nearest Neighbors model.  
+The app runs locally, reads a simple CSV, and returns a clear probability score for each student – all in seconds. Adding a requirements.txt made the setup painless, and the initial commit already includes the trained model ready to go 🚀.
 
-Every prediction is saved in a SQLite database so I can review history, see distribution charts, and export the data as CSV.  
+"Talk is cheap. Show me the code." - Linus Torvalds – and that’s exactly what I’ve put on GitHub for anyone to explore.
 
-"Talk is cheap. Show me the code." - Linus Torvalds This mindset drove me to publish a live demo where you can test the model yourself.  
+What feature would you add to make this tool even more useful for educators? I’d love to hear your thoughts and ideas.
 
-🌸📊🚀 Try it here: https://iris-flower-classification-nym9.onrender.com  
-
-What feature would you add to make the app even more useful? Share your ideas below.  
-
-#MachineLearning #Flask #DataScience
+#MachineLearning #EducationTech #Python
