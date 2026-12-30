@@ -1,11 +1,11 @@
-🔍 Ever wondered how to spot a student's future grades before the exams?
+🚀 Ever wondered how a truly private AI assistant works?
 
-I recently ran into a common problem: teachers and counselors often have only past grades and gut feeling to advise students, which can be slow and inconsistent. To tackle this, I built student‑performance‑predictor, a Python‑based Streamlit app 🤖 that loads a pre‑trained model and instantly predicts likely outcomes for new data.
+I built IntelliBot-AI, an enterprise‑grade AI assistant that runs locally with FastAPI on the backend and React on the frontend. It combines Ollama’s Llama 3.2 model with Retrieval‑Augmented Generation, so the bot can pull relevant facts from your own documents before answering. 🌟
 
-The app runs locally, reads a simple CSV, and returns a clear probability score for each student – all in seconds. Adding a requirements.txt made the setup painless, and the initial commit already includes the trained model ready to go 🚀.
+1️⃣ User logs in, JWT secures the session.  
+2️⃣ Message is sent to FastAPI, which queries ChromaDB for the most relevant vector chunks.  
+3️⃣ Those chunks are fed to the local LLM, which returns a markdown‑formatted reply that is stored for future context. 📚
 
-"Talk is cheap. Show me the code." - Linus Torvalds – and that’s exactly what I’ve put on GitHub for anyone to explore.
+"Programs must be written for people to read, and only incidentally for machines to execute." - Harold Abelson and Gerald Jay Sussman reminds me why I focused on clear, readable code and transparent AI responses.
 
-What feature would you add to make this tool even more useful for educators? I’d love to hear your thoughts and ideas.
-
-#MachineLearning #EducationTech #Python
+What feature would you add to make a private AI assistant even more useful? I’d love to hear your ideas. #AI #OpenSource #RAG
