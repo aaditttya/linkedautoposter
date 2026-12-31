@@ -1,11 +1,11 @@
-🚀 Ever wondered how a truly private AI assistant works?
+🤔 Ever wondered if a machine could decide your loan fate in seconds?
 
-I built IntelliBot-AI, an enterprise‑grade AI assistant that runs locally with FastAPI on the backend and React on the frontend. It combines Ollama’s Llama 3.2 model with Retrieval‑Augmented Generation, so the bot can pull relevant facts from your own documents before answering. 🌟
+I built 🚀 Loan-Approval-Prediction, a Flask web app that predicts loan approval status using Logistic Regression, Decision Tree, and Random Forest. The dashboard 📊 not only shows the decision but also a confidence score, letting users see how sure the model is.
 
-1️⃣ User logs in, JWT secures the session.  
-2️⃣ Message is sent to FastAPI, which queries ChromaDB for the most relevant vector chunks.  
-3️⃣ Those chunks are fed to the local LLM, which returns a markdown‑formatted reply that is stored for future context. 📚
+During development I learned that “Premature optimization is the root of all evil.” - Donald Knuth, so I focused on clean modular code before tweaking performance.
 
-"Programs must be written for people to read, and only incidentally for machines to execute." - Harold Abelson and Gerald Jay Sussman reminds me why I focused on clear, readable code and transparent AI responses.
+The app runs on Render, stores predictions in SQLite, and offers an admin panel with searchable history and export to CSV. I’m proud of the responsive UI built with plain CSS and JavaScript.
 
-What feature would you add to make a private AI assistant even more useful? I’d love to hear your ideas. #AI #OpenSource #RAG
+Check out the live demo: https://loan-approval-prediction-k855.onrender.com
+
+What feature would you add to make it even smarter? #MachineLearning #FinTech #Python
