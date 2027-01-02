@@ -1,9 +1,11 @@
-🌱 Ever wondered how a few numbers can tell you exactly which iris you’re looking at?
+🚀 Curious how a simple script can forecast a student's next grades?
 
-I built a small web app that lets anyone input sepal length, sepal width, petal length and petal width and instantly get a species prediction using a K‑Nearest Neighbors model. Every prediction is logged in a SQLite database, so users can review their history, see a simple analytics chart 📊 of species distribution, and even export the data as a CSV file.
+I’m excited to share my new project, student‑performance‑predictor, currently in the learning phase. Built in Python, it wraps a trained machine‑learning model inside a Streamlit app, letting anyone upload a CSV of student data and instantly see predicted outcomes.
 
-"Programs must be written for people to read, and only incidentally for machines to execute." - Harold Abelson and Gerald Jay Sussman. That idea guided me to keep the UI clean, the code well‑documented, and the workflow easy to follow.
+One detail I’m proud of is the seamless UI: the app loads the model on the fly and visualizes predictions with interactive charts 📊, making the insights accessible even to non‑technical educators 🤖.
 
-🤖 The app runs on Flask, Scikit‑learn and a responsive HTML/CSS front‑end, and you can try it live at https://iris-flower-classification-nym9.onrender.com.
+"Talk is cheap. Show me the code." - Linus Torvalds. That’s why I posted the full repository on GitHub, complete with a requirements.txt for a one‑click setup.
 
-What feature would you add to make it even more useful? #MachineLearning #Flask #DataScience
+I’m planning next steps like adding feature importance explanations and expanding the dataset. What feature would you like to see visualized next? Please share your thoughts or ideas!
+
+#MachineLearning #EducationTech #Python
